@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Study Planner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .planner {
+            background: #fff;
+            width: 380px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        li {
+            background: #f4f4f4;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        li.completed {
+            text-decoration: line-through;
+            color: gray;
+            background: #e2e8f0;
+        }
+
+        .actions button {
+            width: auto;
+            padding: 5px 8px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        .done {
+            background: #48bb78;
+        }
+
+        .delete {
+            background: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="planner">
+    <h2>📚 Daily Study Planner</h2>
+
+    <input type="text" id="subject" placeholder="Enter Subject">
+    <input type="time" id="time">
+    <button onclick="addTask()">Add Study Task</button>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+    function addTask() {
+        const subject = document.getElementById("subject").value;
+        const time = document.getElementById("time").value;
+
+        if (subject === "" || time === "") {
+            alert("Please enter subject and time");
+            return;
+        }
+
+        tasks.push({ subject, time, completed: false });
+        saveTasks();
+        displayTasks();
+
+        document.getElementById("subject").value = "";
+        document.getElementById("time").value = "";
+    }
+
+    function displayTasks() {
+        const taskList = document.getElementById("taskList");
+        taskList.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+            const li = document.createElement("li");
+            li.className = task.completed ? "completed" : "";
+
+            li.innerHTML = `
+                <span>${task.time} - ${task.subject}</span>
+                <div class="actions">
+                    <button class="done" onclick="toggleComplete(${index})">Done</button>
+                    <button class="delete" onclick="deleteTask(${index})">Delete</button>
+                </div>
+            `;
+            taskList.appendChild(li);
+        });
+    }
+
+    function toggleComplete(index) {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        displayTasks();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+    }
+
+    function saveTasks() {
+        localStorage.setItem("studyTasks", JSON.stringify(tasks));
+    }
+
+    displayTasks();
+</script>
+
+</body>
+</html>
